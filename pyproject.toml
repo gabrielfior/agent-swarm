@@ -18,6 +18,8 @@ build-backend = "hatchling.build"
 
 [tool.uv.sources]
 agent-swarm = { path = "src/agent_swarm" }
+producer = { path = "src/producer" }
+
 
 [tool.uv]
 dev-dependencies = [

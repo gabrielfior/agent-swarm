@@ -3,13 +3,15 @@ from typing import TypeVar
 from langchain_core.messages import (
     BaseMessage,
     convert_to_messages,
+    SystemMessage,
 )
 from langchain_ollama import ChatOllama
 from langchain_ollama.llms import OllamaLLM
 from pydantic import BaseModel
 
-from src.agent_swarm.db import MessageDB
-from src.agent_swarm.models import Vote
+from agent_swarm.prompts import CITIZEN_PROMPTS
+from agent_swarm.db import MessageDB
+from agent_swarm.models import Vote
 
 T = TypeVar("T")
 M = TypeVar("M", bound=BaseModel)
@@ -23,25 +25,14 @@ class Citizen:
         self.model = OllamaLLM(model="llama3.2:latest")
         self.identifier = identifier
         self.db = db
+        self.initialize_agent()
 
-    # def invoke(self, question: str, output_parser_object: type[M]) -> M:
-    #     parser = PydanticOutputParser(pydantic_object=output_parser_object)
-    #     prompt = PromptTemplate(
-    #         template="Answer the user query.\n{query}\n{format_instructions}",
-    #         input_variables=["query"],
-    #         partial_variables={"format_instructions": parser.get_format_instructions()},
-    #     )
-    #     # prompt = ChatPromptTemplate.from_messages(messages=self.messages + [HumanMessage(content=question)])
-    #     # chain = prompt | self.model | parser
-    #     chain = prompt | self.model
-    #     vote_raw = chain.invoke({"query": question})
-    #     # ToDo - Model_validate not working because model doesn't want to take a position.
-    #     #  Try asking nicely, e.g. who do you identify yourself the most with?
-    #     return Vote.model_validate(vote_raw)
-
-    def initialize_citizen(self, system_prompt: BaseMessage):
-        self.db.truncate(self.identifier)
-        self.db.insert(self.identifier, [system_prompt.model_dump()])
+    def initialize_agent(self):
+        if not self.db.get_all(self.identifier):
+            system_prompt = CITIZEN_PROMPTS[self.identifier]
+            self.db.insert(
+                self.identifier, [SystemMessage(content=system_prompt).model_dump()]
+            )
 
     def add_message(self, message: BaseMessage) -> None:
         self.db.insert(self.identifier, [message.model_dump()])
@@ -55,5 +46,6 @@ class Citizen:
             format=Vote.model_json_schema(),
         )
         response = llm.invoke(messages)
+        self.db.insert(self.identifier, [response.model_dump()])
         vote = Vote.model_validate_json(response.content)
         return vote

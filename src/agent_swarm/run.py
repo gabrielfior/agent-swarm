@@ -9,8 +9,6 @@ from src.agent_swarm.prompts import (
 
 
 if __name__ == "__main__":
-    # ToDo - llm_id comes from queue
-    MOCK_LLM_ID = "first-llm"
     db = MessageDB()
 
     ##### Initialize

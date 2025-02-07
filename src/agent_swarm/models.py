@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
-from src.agent_swarm.prompts import *
+from agent_swarm.prompts import *
 
 WORKER_PROMPTS = {
     "teacher": TEACHER_PROMPT,
