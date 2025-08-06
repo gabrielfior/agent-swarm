@@ -1,5 +1,6 @@
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 
+from agent_swarm.db import Mem0DB
 from citizen import Citizen
 from db import MessageDB
 from models import VoteResult, WORKER_PROMPTS
@@ -9,12 +10,13 @@ from src.agent_swarm.prompts import (
 
 
 if __name__ == "__main__":
-    db = MessageDB()
+    # db = MessageDB()
+    db = Mem0DB()
 
     ##### Initialize
     for citizen_type, prompt in WORKER_PROMPTS.items():
         citizen = Citizen(identifier=citizen_type, db=db)
-        citizen.initialize_citizen(system_prompt=SystemMessage(content=prompt))
+        citizen.initialize_agent()
     #############
 
     ###### Run queries

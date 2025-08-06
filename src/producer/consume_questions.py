@@ -5,7 +5,7 @@ from langchain_core.messages import HumanMessage
 from pydantic import BaseModel
 
 from agent_swarm.citizen import Citizen
-from agent_swarm.db import MessageDB
+from agent_swarm.db import MessageDB, Mem0DB
 
 event_queue = queue.Queue()
 
@@ -17,7 +17,8 @@ class QueryEvent(BaseModel):
 
 def process_query(query_request: QueryEvent) -> None:
     """Processes query and stores in messages DB"""
-    db = MessageDB()
+    # db = MessageDB()
+    db = Mem0DB()
     citizen = Citizen(identifier=query_request.identifier, db=db)
     citizen.add_message(message=HumanMessage(content=query_request.query))
     vote = citizen.invoke_ollama()
@@ -31,7 +32,9 @@ def on_message(channel, method_frame, _, body):
 
 
 if __name__ == "__main__":
-    connection = pika.BlockingConnection()
+    connection = pika.BlockingConnection(
+        pika.ConnectionParameters(host="localhost", port=5672)
+    )
     channel = connection.channel()
     channel.basic_consume("event_queue", on_message)
     try:
