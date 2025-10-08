@@ -40,3 +40,7 @@ How to combine both?
 - Compare error N vs reference
 - Do this for all sections
 - Report an overall error
+
+Further ideas
+->  Host model on AWS Bedrock for serving deployed versions
+-> Use AWS Sagemaker for MLOps
