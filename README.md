@@ -9,14 +9,6 @@ Locally start tons of agents and have an easy interface to ask all of them a que
 [ ] Future - consider adding mem0 for shared memory between processes (https://docs.mem0.ai/integrations/langchain)
 
 
------
-### Run scripts using pub/sub
-
-- Start RabbitMQ using Docker `docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:management`
-- Open 2 terminals
-- On the first, run `uv run src/producer/consume_questions.py`
-- On the second (while the first is running), run `uv run src/producer/send_questions.py`
-
 
 ----
 ## Data sources for brazilian election data
@@ -41,6 +33,6 @@ How to combine both?
 - Do this for all sections
 - Report an overall error
 
-Further ideas
+Further ideas for deployment
 ->  Host model on AWS Bedrock for serving deployed versions
 -> Use AWS Sagemaker for MLOps

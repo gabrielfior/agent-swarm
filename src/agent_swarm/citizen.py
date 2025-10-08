@@ -8,17 +8,14 @@ from langchain_core import messages
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import (
     BaseMessage,
-    convert_to_messages,
     SystemMessage,
 )
-from langchain_core.prompts import ChatPromptTemplate, PromptTemplate
+from langchain_core.prompts import PromptTemplate
 from langchain_ollama import ChatOllama
 from langchain_ollama.llms import OllamaLLM
 from pydantic import BaseModel
 
 from agent_swarm.profile_handler import Profile
-from agent_swarm.prompts import CITIZEN_PROMPTS
-from agent_swarm.db import MessageDB, BaseMessageDB
 from agent_swarm.models import Vote
 
 T = TypeVar("T")
