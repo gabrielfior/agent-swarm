@@ -10,9 +10,8 @@ WORKER_PROMPTS = {
 
 
 class Vote(BaseModel):
-    # vote_left: bool
-    # vote_right: bool
-    vote: str
+    candidate: str
+    reasoning: str
 
 
 class VoteResult(BaseModel):

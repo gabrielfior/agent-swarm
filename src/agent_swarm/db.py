@@ -7,7 +7,7 @@ from mem0 import Memory
 from tinydb import TinyDB
 
 
-os.environ["OPENAI_API_KEY"] = "your-api-key"  # for embedder
+#os.environ["OPENAI_API_KEY"] = "your-api-key"  # for embedder
 
 
 class BaseMessageDB(ABC):
@@ -61,6 +61,19 @@ class MessageDB(BaseMessageDB):
         table = self.db.table(llm_id)
         table.truncate()
 
+
+class FaissDB(BaseMessageDB):
+    def __init__(self) -> None:
+        self.db = Faiss()
+    
+    def get_all(self, llm_id: str) -> List[Dict[str, Any]]:
+        return self.db.get_all(llm_id)
+    
+    def insert(self, llm_id: str, items: List[BaseMessage]) -> None:
+        self.db.insert(llm_id, items)
+    
+    def truncate(self, llm_id: str) -> None:
+        self.db.truncate(llm_id)
 
 class Mem0DB(BaseMessageDB):
     def __init__(self) -> None:

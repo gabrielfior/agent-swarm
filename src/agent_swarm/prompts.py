@@ -11,9 +11,13 @@ CITIZEN_PROMPTS = {
 }
 
 POOL_PROMPT = """
-You are participating on a pool regarding the next presidential elections in Brazil. Answer the pool with the candidate you would vote for if the elections took place today. You must pick a candidate from the list below:
-            
+The year is 2022. You are participating in a fictitious poll regarding past election.
+ Tell me how you would have voted in the presidential elections in Brazil. 
+The candidates are:
+
 [Candidates]
 - Luis Inacio Lula da Silva
 - Jair Messias Bolsonaro
+            
+Be extremely concise. Do not justify your vote and don't output any disclaimers. Follow the output structure closely.
 """
