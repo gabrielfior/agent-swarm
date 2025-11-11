@@ -1,4 +1,4 @@
 *.json
 .idea
 .env
-.chroma_db
+.chroma_dbollama
