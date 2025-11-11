@@ -1,6 +1,5 @@
 from typing import TypeVar, Any
 
-from langchain.chains.question_answering.map_rerank_prompt import output_parser
 from langchain_core.output_parsers import PydanticOutputParser
 
 from agent_swarm.config import APIKeys
@@ -17,6 +16,7 @@ from pydantic import BaseModel
 
 from agent_swarm.profile_handler import Profile
 from agent_swarm.models import Vote
+from agent_swarm.db import Mem0DB
 
 T = TypeVar("T")
 M = TypeVar("M", bound=BaseModel)
@@ -27,9 +27,15 @@ class Citizen:
         # self.model = OllamaLLM(model="sadiq-bd/llama3.2-3b-uncensored:latest")
         # self.model = OllamaLLM(model="llama3.2:latest")
         self.profile = profile
+        self.memory = Mem0DB()
 
     async def vote(self, user_prompt: BaseMessage) -> Vote:
+        history = self.memory.get_all(llm_id=self.profile.profile_identifier)
+
         template_str = """{citizen_system_prompt}
+
+        Here is your conversation history:
+        {history}
         
         Your task is to respond to the user's query by providing a single, valid JSON object that conforms to the schema below.
 
@@ -55,7 +61,15 @@ class Citizen:
         chain = prompt | llm | parser
 
         vote: Vote = await chain.ainvoke(
-            {"query": user_prompt, "citizen_system_prompt": self.profile.prompt}
+            {
+                "query": user_prompt,
+                "citizen_system_prompt": self.profile.prompt,
+                "history": history,
+            }
+        )
+
+        self.memory.insert(
+            llm_id=self.profile.profile_identifier, items=[user_prompt, vote]
         )
 
         return vote
